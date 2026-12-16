@@ -17,7 +17,7 @@ import helmet from 'helmet';
 registerUnhandledRejectionHandler();
 registerUncaughtExceptionHandler();
 
-async function bootstrap() {
+async function createApp() {
   const app = await NestFactory.create(AppModule, {
     logger: ['error', 'warn', 'log', 'debug'],
   });
@@ -77,6 +77,13 @@ async function bootstrap() {
   app.useGlobalFilters(new HttpExceptionFilter());
   app.useGlobalInterceptors(new ResponseInterceptor());
 
+  return app;
+}
+
+let cachedServer: any;
+
+async function bootstrap() {
+  const app = await createApp();
   const port = process.env.PORT || 3001;
   await app.listen(port, '0.0.0.0');
   console.log(`Backend listening on http://0.0.0.0:${port}`);
@@ -92,4 +99,17 @@ process.on('SIGINT', async () => {
   process.exit(0);
 });
 
-bootstrap();
+// Vercel serverless handler
+export default async function handler(req: any, res: any) {
+  if (!cachedServer) {
+    const app = await createApp();
+    await app.init();
+    cachedServer = app.getHttpAdapter().getInstance();
+  }
+  return cachedServer(req, res);
+}
+
+// Local/dev startup
+if (!process.env.VERCEL) {
+  bootstrap();
+}
