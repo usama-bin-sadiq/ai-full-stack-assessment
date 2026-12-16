@@ -7,7 +7,7 @@
     },
     "backend": {
       "root": "backend",
-      "framework": "nestjs",
+      "entrypoint": "src/main.ts",
       "installCommand": "bun install"
     }
   },
