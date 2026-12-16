@@ -1,4 +1,5 @@
 import { Sequelize } from 'sequelize-typescript';
+import * as pg from 'pg';
 import { User } from './modules/users/domain/entities/user.entity';
 import { Generation } from './modules/generations/domain/entities/generation.entity';
 
@@ -11,6 +12,7 @@ const dbUrl =
 
 export const sequelize = new Sequelize(dbUrl, {
   dialect: 'postgres',
+  dialectModule: pg,
   dialectOptions:
     process.env.NODE_ENV === 'production'
       ? { ssl: { require: true, rejectUnauthorized: false } }
