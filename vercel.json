@@ -8,7 +8,7 @@
     "backend": {
       "root": "backend",
       "framework": "nestjs",
-      "installCommand": "npm install --include=dev",
+      "installCommand": "npm install --legacy-peer-deps",
       "buildCommand": "npm run build"
     }
   },
