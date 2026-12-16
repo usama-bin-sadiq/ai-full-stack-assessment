@@ -22,6 +22,8 @@ async function bootstrap() {
     logger: ['error', 'warn', 'log', 'debug'],
   });
 
+  app.setGlobalPrefix('api');
+
   app.enableCors({
     origin: process.env.CORS_ORIGIN
       ? process.env.CORS_ORIGIN.split(',')
@@ -58,7 +60,7 @@ async function bootstrap() {
   app.use(new RateLimitMiddleware().use.bind(new RateLimitMiddleware()));
 
   app.use((req: any, res: any, next: any) => {
-    if (req.path.startsWith('/auth')) {
+    if (req.path.startsWith('/api/auth') || req.path.startsWith('/auth')) {
       return next();
     }
     return new CsrfMiddleware().use(req, res, next);

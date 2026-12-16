@@ -15,6 +15,8 @@ export async function createApp(): Promise<INestApplication> {
     logger: ['error', 'warn', 'log', 'debug'],
   });
 
+  app.setGlobalPrefix('api');
+
   app.enableCors({
     origin: process.env.CORS_ORIGIN
       ? process.env.CORS_ORIGIN.split(',')
@@ -51,7 +53,7 @@ export async function createApp(): Promise<INestApplication> {
   app.use(new RateLimitMiddleware().use.bind(new RateLimitMiddleware()));
 
   app.use((req: any, res: any, next: any) => {
-    if (req.path.startsWith('/auth')) {
+    if (req.path.startsWith('/api/auth') || req.path.startsWith('/auth')) {
       return next();
     }
     return new CsrfMiddleware().use(req, res, next);

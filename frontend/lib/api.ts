@@ -9,7 +9,8 @@ import type {
 } from './types';
 
 export const API_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || 'http://localhost:3001';
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') ||
+  (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3001');
 
 export class ApiError extends Error {
   status: number;
@@ -79,36 +80,36 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
 export const api = {
   signup(email: string, password: string) {
-    return request<AuthPayload>('/auth/signup', {
+    return request<AuthPayload>('/api/auth/signup', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
   },
 
   login(email: string, password: string) {
-    return request<AuthPayload>('/auth/login', {
+    return request<AuthPayload>('/api/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
   },
 
   logout() {
-    return request<null>('/auth/logout', { method: 'POST' });
+    return request<null>('/api/auth/logout', { method: 'POST' });
   },
 
   getBalance() {
-    return request<{ credits: number }>('/users/balance');
+    return request<{ credits: number }>('/api/users/balance');
   },
 
   generateLyrics(input: LyricsInput) {
-    return request<GenerationResult>('/generations/lyrics', {
+    return request<GenerationResult>('/api/generations/lyrics', {
       method: 'POST',
       body: JSON.stringify(input),
     });
   },
 
   generatePrompt(input: PromptInput) {
-    return request<GenerationResult>('/generations/prompt', {
+    return request<GenerationResult>('/api/generations/prompt', {
       method: 'POST',
       body: JSON.stringify(input),
     });
@@ -120,11 +121,11 @@ export const api = {
     if (params?.limit) q.set('limit', String(params.limit));
     if (params?.type) q.set('type', params.type);
     const suffix = q.toString() ? `?${q.toString()}` : '';
-    return request<HistoryPayload>(`/generations/history${suffix}`);
+    return request<HistoryPayload>(`/api/generations/history${suffix}`);
   },
 
   getGeneration(id: string) {
-    return request<import('./types').GenerationHistoryItem>(`/generations/${encodeURIComponent(id)}`);
+    return request<import('./types').GenerationHistoryItem>(`/api/generations/${encodeURIComponent(id)}`);
   },
 };
 
