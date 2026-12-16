@@ -1,9 +1,3 @@
-databases:
-  - name: songwriting-db
-    plan: free
-    databaseName: songwriting_studio
-    user: songwriting_user
-
 services:
   - type: web
     name: songwriting-backend
@@ -17,15 +11,15 @@ services:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
-        fromDatabase:
-          name: songwriting-db
-          property: connectionString
+        sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: GEMINI_API_KEY
         sync: false
       - key: CORS_ORIGIN
         sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
 
   - type: web
     name: songwriting-frontend
