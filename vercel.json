@@ -7,7 +7,9 @@
     },
     "backend": {
       "root": "backend",
-      "framework": "nestjs"
+      "framework": "nestjs",
+      "installCommand": "npm install --include=dev",
+      "buildCommand": "npm run build"
     }
   },
   "rewrites": [
