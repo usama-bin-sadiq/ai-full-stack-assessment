@@ -111,7 +111,7 @@ export function LyricForm({ credits, onGenerated }: Props) {
       </div>
 
       <div className="min-w-0">
-        <div className="bg-surface border border-line rounded-xl shadow-card min-h-[calc(100vh-150px)] flex flex-col">
+        <div className="bg-surface border border-line rounded-xl shadow-card min-h-[420px] lg:h-[calc(100vh-150px)] flex flex-col">
           <div className="px-5 py-4 border-b border-line flex items-center justify-between gap-3">
             <div>
               <h3 className="text-sm font-medium text-ink">Lyrics</h3>
