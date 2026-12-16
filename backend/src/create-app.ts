@@ -1,0 +1,72 @@
+import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module';
+import { HttpExceptionFilter } from './common/filters/http-exception.filter';
+import { ResponseInterceptor } from './common/interceptors/response.interceptor';
+import { CsrfMiddleware } from './common/middleware/csrf.middleware';
+import { RateLimitMiddleware } from './common/middleware/rate-limit.middleware';
+import { CookieParserMiddleware } from './common/middleware/cookie-parser.middleware';
+import { RequestLoggerMiddleware } from './common/middleware/request-logger.middleware';
+import compression from 'compression';
+import helmet from 'helmet';
+
+export async function createApp(): Promise<INestApplication> {
+  const app = await NestFactory.create(AppModule, {
+    logger: ['error', 'warn', 'log', 'debug'],
+  });
+
+  app.enableCors({
+    origin: process.env.CORS_ORIGIN
+      ? process.env.CORS_ORIGIN.split(',')
+      : ['http://localhost:3000'],
+    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
+    credentials: true,
+  });
+
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
+          styleSrc: ["'self'", "'unsafe-inline'"],
+          imgSrc: ["'self'", 'data:', 'https:'],
+          connectSrc: [
+            "'self'",
+            'http://localhost:3000',
+            'http://localhost:3001',
+            'https://generativelanguage.googleapis.com',
+            ...(process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : []),
+          ],
+        },
+      },
+      crossOriginEmbedderPolicy: false,
+    }),
+  );
+
+  app.use(compression());
+  app.use(new RequestLoggerMiddleware().use.bind(new RequestLoggerMiddleware()));
+  app.use(new CookieParserMiddleware().use.bind(new CookieParserMiddleware()));
+  app.use(new RateLimitMiddleware().use.bind(new RateLimitMiddleware()));
+
+  app.use((req: any, res: any, next: any) => {
+    if (req.path.startsWith('/auth')) {
+      return next();
+    }
+    return new CsrfMiddleware().use(req, res, next);
+  });
+
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+      transformOptions: { enableImplicitConversion: true },
+    }),
+  );
+  app.useGlobalFilters(new HttpExceptionFilter());
+  app.useGlobalInterceptors(new ResponseInterceptor());
+
+  return app;
+}
